@@ -25,6 +25,32 @@ If you wanted to edit a particular review, what would be the RESTful route for t
 ### 2) associations in models
 The next error is a capybara error but we still need to add the associations to the models before working on controllers and views.
 
+### 3) validations and `dependent: :destroy`
+
+Let's make sure comments cannot be created without content, and that when a post is destroyed, all of its associated comments are destroyed along with it:
+
+```ruby
+class Comment < ActiveRecord::Base
+  belongs_to :user
+  belongs_to :post
+
+  # add this line:
+  validates_presence_of :content
+end
+
+
+class Post < ActiveRecord::Base
+  belongs_to :user
+  has_many :post_tags
+  has_many :tags, :through => :post_tags
+  accepts_nested_attributes_for :tags, reject_if: lambda {|attributes| attributes['name'].blank?}
+  validates_presence_of :name, :content
+  
+  # add this line:
+  has_many :comments, dependent: :destroy
+end
+```
+
 ## Nested Routes
 We know we want nested routes with comments under posts. How do we create this in our routes file? Look at [the documentation](http://guides.rubyonrails.org/routing.html#nested-resources).
 
