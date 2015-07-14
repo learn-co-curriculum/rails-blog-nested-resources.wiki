@@ -206,7 +206,7 @@ Now `post_id` will be nested under `comment` and we can add it to our `comment_p
 
 The final controller code:
 
-```
+```ruby
 class CommentsController < ApplicationController
   def create
     @comment = Comment.create(comment_params)
@@ -219,4 +219,4 @@ class CommentsController < ApplicationController
       params.require(:comment).permit(:content, :post_id)
     end
 end
-``
+```
